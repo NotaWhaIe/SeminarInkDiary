@@ -1,19 +1,21 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Seminar Ink Diary · Пример набора</title>
+<title>Seminar Ink Diary Motion · Пример набора</title>
 <style>
+@font-face{font-family:Motion;src:url("./SeminarInk-DiaryMotion.ttf") format("truetype")}
 @font-face{font-family:Diary;src:url("./SeminarInk-Diary.ttf") format("truetype")}
 body{background:#f1f2ed;color:#173a42;font:16px/1.5 system-ui;margin:6vh auto;padding:0 5%;max-width:1040px}
 small{color:#376962;letter-spacing:.09em}h1{font-size:clamp(26px,5vw,48px);margin:8px 0 24px}
 nav{display:flex;flex-wrap:wrap;gap:20px;align-items:center}select{font:inherit;padding:7px;border-radius:6px}input{accent-color:#27655a;vertical-align:middle}
-textarea{display:block;width:100%;min-height:48vh;margin:24px 0;padding:4%;box-sizing:border-box;border:1px solid #d5dad6;border-radius:10px;color:#21185d;font:36px/1.6 Diary,serif;resize:vertical}
+textarea{display:block;width:100%;min-height:48vh;margin:24px 0;padding:4%;box-sizing:border-box;border:1px solid #d5dad6;border-radius:10px;color:#21185d;font:36px/1.6 Motion,serif;resize:vertical}
 </style>
-<small>ЦИФРОВАЯ ВЕРСИЯ · 6.0</small><h1>Seminar Ink Diary</h1>
-<nav><label>Вариант <select id="mode"><option value="calt">По контексту</option><option value="base">Основной</option><option value="salt">Альтернативный</option></select></label>
+<small>ЦИФРОВАЯ ВЕРСИЯ · 6.2</small><h1>Seminar Ink Diary Motion</h1>
+<nav><label>Шрифт <select id="family"><option value="Motion">Motion 6.2</option><option value="Diary">Diary 6.0</option></select></label>
+<label>Вариант <select id="mode"><option value="calt">По контексту</option><option value="base">Основной</option><option value="salt">Альтернативный</option></select></label>
 <label>Размер <input type="range" min="18" max="80" value="36" id="size"> <output id="value">36</output> px</label></nav>
 <textarea aria-label="Текст для проверки" spellcheck="false" id="sample">Мягкий свет ложится на тёплый камень. Ещё один день.
 
-Тетрадь лежит на столе. В тетради шесть рисунков.
+День свет утро окно мои мечты
 1234567890</textarea>
 <p id="state" role="status">Загрузка шрифта…</p>
 <script>
@@ -26,7 +28,21 @@ function updatePreview(){
  document.querySelector('#value').value=size.value
 }
 mode.onchange=size.oninput=updatePreview
+const family=document.querySelector('#family'),state=document.querySelector('#state')
+async function selectFamily(){
+ const name=family.value
+ sample.style.fontFamily=name+',serif'
+ state.textContent='Загрузка шрифта…'
+ try{
+  const fonts=await document.fonts.load('36px '+name)
+  if(!fonts.length)throw Error()
+  if(name===family.value)state.textContent='Шрифт загружен. Измените текст в поле выше.'
+ }catch{
+  const file=name==='Motion'?'SeminarInk-DiaryMotion.ttf':'SeminarInk-Diary.ttf'
+  if(name===family.value)state.textContent='Проверьте, что '+file+' лежит рядом с этой страницей.'
+ }
+}
+family.onchange=selectFamily
 updatePreview()
-const state=document.querySelector('#state')
-document.fonts.load('36px Diary').then(fonts=>{if(!fonts.length)throw Error();state.textContent='Шрифт загружен. Измените текст в поле выше.'}).catch(()=>state.textContent='Шрифт не загрузился. Проверьте, что SeminarInk-Diary.ttf лежит рядом с этой страницей.')
+selectFamily()
 </script></html>
